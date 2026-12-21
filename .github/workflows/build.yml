@@ -9,6 +9,12 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.2.1 }
-      - run: gradle build
+      - name: Extract zip dan build
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          f=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$f" ]; then echo "settings.gradle tidak ada, upload zip source-nya"; ls -R; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle build
       - uses: actions/upload-artifact@v4
-        with: { name: autorepair-jar, path: build/libs/*.jar }
+        with: { name: autorepair-jar, path: "**/build/libs/*.jar" }
